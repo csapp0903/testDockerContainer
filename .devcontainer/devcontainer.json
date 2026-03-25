@@ -1,0 +1,33 @@
+{
+  // 容器显示名称
+  "name": "rk3588-dev-env-container",
+
+  "image": "rk3588-dev-env:1.0",
+
+  // 将本地项目目录挂载到容器的 /workspace，与 docker run -v ~/demoProject:/workspace 一致
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+
+  // 容器内的工作目录，对应挂载点
+  "workspaceFolder": "/workspace",
+
+  "userEnvProbe": "loginInteractiveShell",
+  
+  // Docker 运行的指令可以加"--rm"
+  // "--name", "rk3588-dev-env-container" 参数是给这个容器命名为rk3588-dev-env-container，好处是自定义，
+  // 坏处是如果想重新创建一个容器，但是已经存在此名字了，就会创建失败，还需要先删除上一个容器。
+  "runArgs": [
+    "--name", "rk3588-dev-env-container"
+    
+  ],
+
+  "remoteEnv": {
+    "HTTP_PROXY": "http://host.docker.internal:10808",
+    "HTTPS_PROXY": "http://host.docker.internal:10808",
+    "http_proxy": "http://host.docker.internal:10808",
+    "https_proxy": "http://host.docker.internal:10808",
+    "ALL_PROXY": "socks5://host.docker.internal:10808"
+  },
+
+  // 容器创建后自动修正 git 代理地址（容器内需要 host.docker.internal）
+  "postCreateCommand": "git config --global http.proxy http://host.docker.internal:10808 && git config --global https.proxy http://host.docker.internal:10808 && git config --global --add safe.directory /workspace"
+}

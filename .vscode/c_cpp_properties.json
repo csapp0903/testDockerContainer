@@ -1,0 +1,25 @@
+{
+    "configurations": [
+        {
+            "name": "Linux-rk3588",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "/opt/rk3588-sdk/sysroot/usr/include/aarch64-linux-gnu/qt5",
+                "/opt/rk3588-sdk/sysroot/usr/include/aarch64-linux-gnu/qt5/QtCore",
+                "/opt/rk3588-sdk/sysroot/usr/include/aarch64-linux-gnu"
+            ],
+            "defines": [
+                "QT_CORE_LIB"
+            ],
+            "compilerPath": "/opt/rk3588-sdk/toolchain/bin/aarch64-none-linux-gnu-g++",
+            "compilerArgs": [
+                "--sysroot=/opt/rk3588-sdk/sysroot"
+            ],
+            "cStandard": "c17",
+            "cppStandard": "gnu++14",
+            "intelliSenseMode": "linux-gcc-arm64",
+            "configurationProvider": "ms-vscode.cmake-tools"
+        }
+    ],
+    "version": 4
+}

@@ -1,0 +1,66 @@
+{
+    // =========================================================================
+    // 文件: tasks.json
+    // 说明: VS Code 任务配置，定义编译和部署的自动化流程
+    //       任务执行顺序: 1. Build Project -> 2. Deploy to RK3588
+    // =========================================================================
+    "version": "2.0.0",
+    "tasks": [
+        {
+            // -----------------------------------------------------------------
+            // 任务 1: 编译项目
+            // 在 build 目录下执行 CMake 配置和编译
+            // -----------------------------------------------------------------
+
+            // 任务标签 (唯一标识符)，供其他任务或 launch.json 引用
+            "label": "1. Build Project",
+
+            // 任务类型: shell 表示在终端中执行命令
+            "type": "shell",
+
+            // 构建命令，依次执行:
+            //   1. cd build              - 进入构建目录 (外部构建，保持源码目录干净)
+            //   2. cmake ..              - 运行 CMake 配置，读取上级目录的 CMakeLists.txt
+            //      -DCMAKE_BUILD_TYPE=Debug - 指定 Debug 模式，生成 -g 调试符号信息
+            //       Debug 可以改为 Release
+            //   3. make -j4              - 使用 4 个并行任务进行编译 (加速构建)
+            "command": "mkdir -p build && cd build && cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_TOOLCHAIN_FILE=../aarch64-toolchain.cmake && make -j4",
+
+            // 任务分组: 将此任务设为默认构建任务
+            // 按 Ctrl+Shift+B 时会自动执行此任务
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+
+            // 问题匹配器: 使用 GCC 格式解析编译输出中的错误和警告
+            // 匹配到的问题会显示在 VS Code 的 "问题" 面板中，并在源码中标记
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            // -----------------------------------------------------------------
+            // 任务 2: 部署到 RK3588
+            // 通过 SCP 将编译产物传输到远程开发板
+            // -----------------------------------------------------------------
+
+            // 任务标签，被 launch.json 的 preLaunchTask 引用
+            "label": "2. Deploy to RK3588",
+
+            // 任务类型: shell 表示在终端中执行命令
+            "type": "shell",
+
+            // 部署命令: 使用 scp 通过 SSH 安全复制文件
+            //   源路径: ${workspaceFolder}/build/RK3588_CoreApp (本地编译输出)
+            //   目标路径: ztl@192.168.11.12:/home/ztl/Lgx/test/RK3588_CoreApp (远程板子)
+            //   【需根据实际路径和设备信息修改】
+            "command": "scp ${workspaceFolder}/build/RK3588_CoreApp ztl@192.168.11.12:/home/ztl/Lgx/test/RK3588_CoreApp",
+
+            // 任务依赖: 执行部署前，先自动执行 "1. Build Project" 编译任务
+            // 确保每次部署的都是最新编译的程序
+            "dependsOn": "1. Build Project",
+
+            // 问题匹配器: 空数组表示不解析 scp 命令的输出
+            "problemMatcher": []
+        }
+    ]
+}
